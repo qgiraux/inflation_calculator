@@ -1,7 +1,8 @@
-import { parent, type DonneesIPC } from '../donnees/types.ts';
+import { ENSEMBLE, parent, type DonneesIPC } from '../donnees/types.ts';
 import type { Panier } from './indice.ts';
 
-const estDans = (code: string, ancetre: string) => code.startsWith(`${ancetre}.`);
+const estDans = (code: string, ancetre: string) =>
+  ancetre === ENSEMBLE ? code !== ENSEMBLE : code.startsWith(`${ancetre}.`);
 
 /**
  * Transforme des dépenses saisies en panier sans double compte.
