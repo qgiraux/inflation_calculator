@@ -99,35 +99,36 @@ export function unAnAvant(mois: string): string {
 }
 
 /**
- * Contribution de chaque poste, en points de %, à l'inflation sur un an d'un
- * panier fixe. La somme des contributions est exactement l'inflation sur un an.
+ * Contribution de chaque poste, en points de %, à l'inflation sur un an. La
+ * somme des contributions est exactement l'inflation sur un an du panier.
  */
-export function contributions(d: DonneesIPC, panier: Panier, mois = d.dernierMois): Map<string, number> {
-  const total = verifierPanier(d, panier);
+export function contributions(
+  d: DonneesIPC, panier: Panier | ((annee: number) => Panier), mois = d.dernierMois,
+): Map<string, number> {
   const points = new Map(indiceChaine(d, panier).map((p) => [p.mois, p.valeur]));
   const debut = rangMois(d.premierMois);
-  const m = rangMois(mois);
-  const dec = m - (m % 12) - 1;
-  const avant = m - 12;
   const valeur = (rang: number) => {
     const v = points.get(moisDepuisRang(rang));
     if (v === undefined) throw new Error(`Mois hors de la série : ${moisDepuisRang(rang)}`);
     return v;
   };
+  const m = rangMois(mois);
+  const avant = m - 12;
+  const dec = m - (m % 12) - 1;
   const base = valeur(avant);
-  // `avant` précède ou égale `dec` : la période couvre deux maillons de la chaîne.
-  const decAvant = dec - 12;
-  const base2 = avant === dec ? 0 : valeur(decAvant);
 
   const res = new Map<string, number>();
-  for (const [code, montant] of panier) {
-    const part = montant / total;
-    let points100 = part * (evolution(d, code, dec - debut, m - debut) - 1) * valeur(dec);
-    if (base2) {
-      points100 += part * base2 *
-        (evolution(d, code, decAvant - debut, dec - debut) - evolution(d, code, decAvant - debut, avant - debut));
+  // Un maillon : la période [de, a], calculée à partir du décembre `ref`.
+  const ajouter = (ref: number, de: number, a: number) => {
+    if (de === a) return;
+    const p = typeof panier === 'function' ? panier(Math.floor(ref / 12) + 1) : panier;
+    const total = verifierPanier(d, p);
+    for (const [code, part] of p) {
+      const hausse = evolution(d, code, ref - debut, a - debut) - evolution(d, code, ref - debut, de - debut);
+      res.set(code, (res.get(code) ?? 0) + (100 * (part / total) * hausse * valeur(ref)) / base);
     }
-    res.set(code, (100 * points100) / base);
-  }
+  };
+  if (avant < dec) ajouter(dec - 12, avant, dec);
+  ajouter(dec, Math.max(dec, avant), m);
   return res;
 }

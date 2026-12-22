@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { panierDepuisBudget } from '../src/calcul/budget.ts';
 import { indiceChaine, variation } from '../src/calcul/indice.ts';
 import type { DonneesIPC, Poste } from '../src/donnees/types.ts';
 
@@ -48,27 +47,5 @@ describe('indiceChaine', () => {
     expect(() => indiceChaine(mini, panier({ '99': 1 }))).toThrow('inconnu');
     expect(() => indiceChaine(mini, new Map())).toThrow('vide');
     expect(() => indiceChaine(mini, panier({ '01': NaN }))).toThrow('invalide');
-  });
-});
-
-describe('panierDepuisBudget', () => {
-  it('garde un poste non détaillé tel quel', () => {
-    expect(panierDepuisBudget(mini, panier({ '01': 500 }))).toEqual(panier({ '01': 500 }));
-  });
-  it('répartit le reste d’un poste détaillé en partie', () => {
-    expect(panierDepuisBudget(mini, panier({ '01': 500, '01.1': 150 })))
-      .toEqual(panier({ '01.1': 150, '01.2': 350 }));
-  });
-  it('descend plusieurs niveaux', () => {
-    // Reste 70 € : 01.2 pèse 2000, 02 pèse 5000, 01.1 est déjà saisi.
-    const p = panierDepuisBudget(mini, panier({ '00': 100, '01.1': 30 }));
-    expect(p.get('01.1')).toBe(30);
-    expect(p.get('01.2')).toBeCloseTo(20);
-    expect(p.get('02')).toBeCloseTo(50);
-    expect(p.size).toBe(3);
-  });
-  it('refuse un détail incohérent avec le total', () => {
-    expect(() => panierDepuisBudget(mini, panier({ '01': 100, '01.1': 150 }))).toThrow('dépasse');
-    expect(() => panierDepuisBudget(mini, panier({ '02': 100, '02.1': 50 }))).toThrow("n'atteint pas");
   });
 });

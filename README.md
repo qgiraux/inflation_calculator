@@ -3,8 +3,7 @@
 L'inflation officielle décrit le panier moyen des ménages. Ce projet calcule la
 vôtre, à partir de vos dépenses et des données ouvertes de l'Insee.
 
-**État : v2 en cours.** Les données et le moteur de calcul sont prêts, l'interface
-reste à faire.
+**État : v2.** La page fonctionne en local, la mise en ligne reste à faire.
 
 ## Utilisation
 
@@ -13,6 +12,7 @@ Node 22.18 ou plus récent.
 ```sh
 npm install
 npm run donnees   # télécharge l'IPC et met à jour public/data
+npm run dev       # ouvre la page en local
 npm test
 ```
 
