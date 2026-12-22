@@ -1,0 +1,30 @@
+name: Mise à jour des données Insee
+# L'exécution planifiée ne démarre qu'une fois ce fichier sur la branche par défaut.
+on:
+  schedule:
+    - cron: '17 4 20 * *' # le 20 du mois, après la publication des indices définitifs
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: donnees
+jobs:
+  donnees:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Le script s'arrête sans rien écrire si un contrôle échoue.
+      - run: npm run donnees
+      - run: npm test
+      - name: Enregistrer les données si elles ont changé
+        run: |
+          git add public/data
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Mise à jour des données Insee'
+          git push
