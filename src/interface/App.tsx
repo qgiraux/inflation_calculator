@@ -121,7 +121,10 @@ function Page({ donnees, saisies, setSaisies }: {
             {new Date(`${donnees.misAJour}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}.
             {' '}<a href="https://github.com/qgiraux/inflation_calculator">Code source</a>.
           </p>
-          <p>Vos montants restent dans ce navigateur. Ils ne sont envoyés nulle part.</p>
+          <p>
+            Vos montants restent dans ce navigateur. Ils ne sont envoyés nulle part. Seules les visites
+            sont comptées, avec <a href="https://www.goatcounter.com/">GoatCounter</a>, sans cookie.
+          </p>
           {resultat && modifie && !import.meta.env.VITE_APERCU && (
             <button className="bouton discret" onClick={() => exporter(donnees, budget, resultat.effets)}>
               Télécharger mes résultats (CSV)
