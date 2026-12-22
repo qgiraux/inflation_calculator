@@ -3,7 +3,7 @@
 L'inflation officielle décrit le panier moyen des ménages. Ce projet calcule la
 vôtre, à partir de vos dépenses et des données ouvertes de l'Insee.
 
-**État : v2.** La page fonctionne en local, la mise en ligne reste à faire.
+**Site : https://qgiraux.github.io/inflation_calculator/**
 
 ## Utilisation
 
@@ -24,7 +24,7 @@ Licence Ouverte 2.0. L'API ne demande pas de clé.
 - `ipc-recent.json` : l'année en cours et les deux précédentes, pour l'affichage initial
 - `ipc-complet.json` : tout l'historique depuis 1996, à charger à la demande
 
-Une GitHub Action les met à jour le 20 du mois. Si un contrôle échoue (poids qui
+Une GitHub Action les met à jour le 20 du mois, puis redéploie le site. Si un contrôle échoue (poids qui
 ne totalisent pas 10 000, écart avec l'indice officiel…), les anciennes données
 restent en place.
 
